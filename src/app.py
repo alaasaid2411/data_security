@@ -1,5 +1,6 @@
 from flask import Flask
 
+from src.migrate_db import migrate
 from src.routes import register_routes
 
 
@@ -12,6 +13,7 @@ def create_app():
     )
     app.secret_key = "data_security_secret_key"
 
+    migrate()
     register_routes(app)
 
     return app

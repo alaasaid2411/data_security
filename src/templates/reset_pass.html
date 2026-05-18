@@ -13,7 +13,7 @@
 
             <div class="info-box">
                 You cannot restore the old password.<br>
-                Please create a new one.
+                Please create a new one with at least 6 characters, letters, and numbers.
             </div>
 
             <form method="POST">
@@ -22,6 +22,10 @@
 
                 <button type="submit">Save New Password</button>
             </form>
+
+            {% if message %}
+            <div class="message error">{{ message }}</div>
+            {% endif %}
 
             <div class="link-area">
                 <a href="/login">Back to Login</a>
