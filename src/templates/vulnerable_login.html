@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnerable Login Demo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <div class="card">
+            <h1>Vulnerable Login</h1>
+            <p class="subtitle">Educational SQL Injection demo route. The regular login page remains safe.</p>
+
+            <div class="info-box warning">
+                Try this as the username: <code>' OR 1=1 --</code>
+            </div>
+
+            <form method="POST" action="/vulnerable-login">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" placeholder="' OR 1=1 --" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Any password">
+                </div>
+
+                <button type="submit">Run Vulnerable Login</button>
+            </form>
+
+            {% if message %}
+            <div class="message error">{{ message }}</div>
+            {% endif %}
+
+            {% if executed_query %}
+            <div class="query-box">
+                <strong>Executed SQL:</strong>
+                <code>{{ executed_query }}</code>
+            </div>
+            {% endif %}
+
+            <div class="link-area">
+                <a href="/login">Back to Safe Login</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

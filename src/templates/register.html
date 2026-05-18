@@ -13,6 +13,10 @@
         <div class="card">
             <h1>Register</h1>
             <p class="subtitle">Create a standard user account.</p>
+            <div class="info-box compact">
+                Username: 3-20 letters, numbers, or underscores. Password: at least 6 characters with letters and numbers.
+                Credit card data is required so every user has a matching database record.
+            </div>
 
             <form method="POST" action="/register">
                 <div class="form-group">
@@ -23,6 +27,40 @@
                 <div class="form-group">
                     <label for="password">Password</label>
                     <input type="password" id="password" name="password" placeholder="Choose password" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" placeholder="First name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" placeholder="Last name" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="israeli_id">Israeli ID</label>
+                    <input type="text" id="israeli_id" name="israeli_id" placeholder="9 digits" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="credit_card_number">Credit Card Number</label>
+                    <input type="text" id="credit_card_number" name="credit_card_number" placeholder="4111 1111 1111 1111" required>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="valid_date">Valid Date</label>
+                        <input type="text" id="valid_date" name="valid_date" placeholder="MM/YY" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cvc">CVC</label>
+                        <input type="text" id="cvc" name="cvc" placeholder="3 digits" required>
+                    </div>
                 </div>
 
                 <button type="submit">Register</button>

@@ -9,21 +9,90 @@
 </head>
 
 <body>
-    <div class="page-wrapper">
-        <div class="card">
+    <div class="dashboard-wrapper">
+        <div class="dashboard-header">
             <h1>Welcome Admin</h1>
-            <p class="subtitle">Hello, {{ username }}. You are logged in with administrator access.</p>
+            <p class="subtitle">Hello, {{ username }}. You can view all users and all credit card records.</p>
 
-            <div class="info-box">
-                This page is available only for admin users.
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, flash_message in messages %}
+            <div class="message {{ category }}">{{ flash_message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% if sql_injection_demo %}
+            <div class="message danger">
+                SQL Injection demo session is active. Attacker input "{{ sql_injection_demo.attacker_input }}" logged in as {{ sql_injection_demo.became_user }}.
             </div>
+            {% endif %}
 
             <div class="link-area">
+                <a href="/sql-injection-demo">View SQL Injection Demo</a>
                 <form method="POST" action="/logout" style="display: inline;">
                     <button type="submit" class="logout-btn">Log out</button>
                 </form>
             </div>
         </div>
+
+        <section class="dashboard-section">
+            <h2>Users</h2>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.username }}</td>
+                            <td><span class="pill">{{ user.role }}</span></td>
+                            <td>{{ user.status }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2>Credit Cards</h2>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>User</th>
+                            <th>Name</th>
+                            <th>Israeli ID</th>
+                            <th>Card Number</th>
+                            <th>Valid Date</th>
+                            <th>CVC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for card in credit_cards %}
+                        <tr>
+                            <td>{{ card.id }}</td>
+                            <td>{{ card.username }}</td>
+                            <td>{{ card.first_name }} {{ card.last_name }}</td>
+                            <td>{{ card.israeli_id }}</td>
+                            <td>{{ card.credit_card_number }}</td>
+                            <td>{{ card.valid_date }}</td>
+                            <td>{{ card.cvc }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </body>
 
