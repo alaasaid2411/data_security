@@ -127,6 +127,7 @@ CARD_BY_USERNAME = {
 }
 # the connection between the users and the credit by the id of the user 
 # create the users table 
+# Creates the database tables if they do not already exist.
 def create_tables(cursor):
     cursor.execute(
         """
@@ -158,6 +159,8 @@ def create_tables(cursor):
 
 # add the defult users
 # dont save the password in the data as password regular make hacj to it password_hasher.hash  
+# Inserts the default users only when they are missing, storing hashed
+# passwords instead of plain-text passwords.
 def seed_users(cursor, password_hasher):
     for username, password, role in SEED_USERS:
         cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
@@ -171,6 +174,7 @@ def seed_users(cursor, password_hasher):
 
 # add there credit card information 
 
+# Adds missing credit-card records for users that do not already have one.
 def seed_missing_credit_cards(cursor):
     cursor.execute("SELECT id, username FROM users ORDER BY id")
     users = cursor.fetchall()
@@ -209,20 +213,44 @@ def seed_missing_credit_cards(cursor):
             (user_id, *card),
         )
 
+
+def upgrade_seed_password_hashes(cursor, password_hasher):
+    for username, password, _role in SEED_USERS:
+        cursor.execute(
+            "SELECT password_hash FROM users WHERE username = ?",
+            (username,),
+        )
+        row = cursor.fetchone()
+        if not row:
+            continue
+
+        stored_hash = row[0]
+        if password_hasher.is_legacy_hash(stored_hash) and password_hasher.verify(password, stored_hash):
+            cursor.execute(
+                "UPDATE users SET password_hash = ? WHERE username = ?",
+                (password_hasher.hash(password), username),
+            )
+
 # main function.
 
+# Runs the full database setup: creates tables, seeds users, seeds cards,
+# and commits the changes while preserving existing records.
 def migrate():
     #Creates the password hasher.
     password_hasher = PasswordHasher()
-    with sqlite3.connect(DATABASE_PATH) as conn:
+    conn = sqlite3.connect(DATABASE_PATH)
+    try:
         #Connect , Creates a cursor, which is used to run SQL commands. 
         #Creates tables, add the defult users , c-card 
         cursor = conn.cursor()
         create_tables(cursor)
         seed_users(cursor, password_hasher)
         seed_missing_credit_cards(cursor)
+        upgrade_seed_password_hashes(cursor, password_hasher)
         # save in the db 
         conn.commit()
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

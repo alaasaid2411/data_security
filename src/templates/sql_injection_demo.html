@@ -4,109 +4,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQL Injection Result</title>
+    <title>SQL Injection Protection</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
 </head>
 
 <body>
     <div class="dashboard-wrapper">
         <div class="dashboard-header">
-            <h1>SQL Injection Succeeded</h1>
-            <p class="subtitle">The attacker input changed the SQL logic and logged in as an administrator.</p>
+            <h1>SQL Injection Protection</h1>
+            <p class="subtitle">The project now keeps the lesson from Classwork 2, but removes the exploitable endpoint for Classwork 3.</p>
 
-            {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-            {% for category, flash_message in messages %}
-            <div class="message {{ category }}">{{ flash_message }}</div>
-            {% endfor %}
-            {% endif %}
-            {% endwith %}
-
+            {% if demo %}
             <div class="demo-grid">
-                <div class="info-box danger">
-                    <strong>Attacker input</strong><br>
+                <div class="info-box {% if demo.blocked %}danger{% endif %}">
+                    <strong>Submitted input</strong><br>
                     <code>{{ demo.attacker_input }}</code>
                 </div>
                 <div class="info-box">
-                    <strong>Logged in as</strong><br>
-                    {{ demo.became_user }} / {{ demo.became_role }}
+                    <strong>Result</strong><br>
+                    {% if demo.blocked %}
+                    Suspicious SQL Injection input was blocked.
+                    {% else %}
+                    Input was handled safely as data.
+                    {% endif %}
                 </div>
             </div>
-
-            <div class="query-box">
-                <strong>Vulnerable SQL that ran:</strong>
-                <code>{{ demo.executed_query }}</code>
-            </div>
-
-            <div class="info-box compact">
-                The injected condition makes the WHERE clause true. The <code>--</code> begins a SQL comment, so the password condition is ignored.
-                The safe login route uses prepared statements, where input is handled as data instead of executable SQL.
-            </div>
+            {% endif %}
 
             <div class="link-area">
-                <a href="/admin">Open Admin Dashboard</a>
-                <a href="/vulnerable-login">Try Again</a>
-                <form method="POST" action="/logout" style="display: inline;">
-                    <button type="submit" class="logout-btn">Log out</button>
-                </form>
+                <a href="/vulnerable-login">Run Safe Demo</a>
+                <a href="/login">Back to Login</a>
+                {% if session.get("role") == "admin" %}
+                <a href="/admin">Admin Dashboard</a>
+                {% endif %}
             </div>
         </div>
 
         <section class="dashboard-section">
-            <h2>All Users Visible To Attacker</h2>
-            <div class="table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Username</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for user in users %}
-                        <tr>
-                            <td>{{ user.id }}</td>
-                            <td>{{ user.username }}</td>
-                            <td><span class="pill">{{ user.role }}</span></td>
-                            <td>{{ user.status }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <h2>What Was Vulnerable Before</h2>
+            <p class="subtitle">
+                The old demo built SQL by joining user input directly into the command. An input such as
+                <code>' OR 1=1 --</code> could change the WHERE clause and ignore the password check.
+            </p>
+            <div class="query-box">
+                <strong>Old unsafe pattern:</strong>
+                <code>WHERE username = '&lt;user input&gt;' AND password_hash = '&lt;password hash&gt;'</code>
             </div>
         </section>
 
         <section class="dashboard-section">
-            <h2>All Credit Cards Visible To Attacker</h2>
-            <div class="table-scroll">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>User</th>
-                            <th>Name</th>
-                            <th>Israeli ID</th>
-                            <th>Card Number</th>
-                            <th>Valid Date</th>
-                            <th>CVC</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for card in credit_cards %}
-                        <tr>
-                            <td>{{ card.id }}</td>
-                            <td>{{ card.username }}</td>
-                            <td>{{ card.first_name }} {{ card.last_name }}</td>
-                            <td>{{ card.israeli_id }}</td>
-                            <td>{{ card.credit_card_number }}</td>
-                            <td>{{ card.valid_date }}</td>
-                            <td>{{ card.cvc }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+            <h2>What Protects It Now</h2>
+            <div class="query-box">
+                <strong>Safe parameterized query:</strong>
+                <code>WHERE username = ? AND password_hash = ?</code>
+            </div>
+            <p class="subtitle">
+                The SQL command and the values are sent separately. The database treats the submitted username as a value,
+                not as SQL syntax, so payloads cannot add OR, UNION, DROP, or comments to the query logic.
+            </p>
+            <div class="info-box compact">
+                Input validation also rejects suspicious SQL characters and keywords, but validation is only an extra layer.
+                Parameterized queries are the main protection.
             </div>
         </section>
     </div>

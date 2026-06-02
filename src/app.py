@@ -4,6 +4,8 @@ from src.migrate_db import migrate
 from src.routes import register_routes
 
 
+# Creates and configures the Flask application, prepares the database,
+# registers all web routes, and returns the ready app object.
 def create_app():
     app = Flask(
         __name__,
