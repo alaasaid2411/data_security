@@ -5,13 +5,16 @@ from src.database import get_all_admin_dashboard_data
 
 # routes.py  →  auth_service.py  →  database.py
 # this class call the authentication and the auth connect the database class 
-
-
+# Attaches all URL routes to the Flask app and connects each page
+# to the matching authentication/database service function.
 def register_routes(app):
+    # Redirects the site root to the login page.
     @app.route("/")
     def home():
         return redirect(url_for("login"))
 
+    # Shows the secure login form and, on submit, authenticates the user
+    # with hashed-password comparison and redirects by role.
     @app.route("/login", methods=["GET", "POST"])
     def login():
         message = ""
@@ -35,6 +38,8 @@ def register_routes(app):
 
         return render_template("login.html", message=message)
 
+    # Shows the registration form and, on submit, validates user and
+    # credit-card details before creating the account.
     @app.route("/register", methods=["GET", "POST"])
     def register():
         message = ""
@@ -59,6 +64,8 @@ def register_routes(app):
 
         return render_template("register.html", message=message)
 
+    # Shows the admin dashboard only to logged-in admins, including
+    # all users and saved credit-card records.
     @app.route("/admin")
     def admin_page():
         if "username" not in session or session.get("role") != "admin":
@@ -73,6 +80,7 @@ def register_routes(app):
             sql_injection_demo=session.get("sql_injection_demo"),
         )
 
+    # Shows the normal user page only to logged-in users with role "user".
     @app.route("/user")
     def user_page():
         if "username" not in session or session.get("role") != "user":
@@ -80,6 +88,8 @@ def register_routes(app):
 
         return render_template("user.html", username=session.get("username"))
 
+    # Starts the password-reset flow by checking that the username exists
+    # and storing permission to reset that specific account in the session.
     @app.route("/forgot-password", methods=["GET", "POST"])
     def forgot_password():
         message = ""
@@ -95,6 +105,8 @@ def register_routes(app):
 
         return render_template("forgot_pass.html", message=message)
 
+    # Lets a user set a new password only after the forgot-password route
+    # has approved a reset for the same username.
     @app.route("/reset-password/<username>", methods=["GET", "POST"])
     def reset_password(username):
         if session.get("reset_allowed_for") != username:
@@ -112,48 +124,42 @@ def register_routes(app):
 
         return render_template("reset_pass.html", username=username, message=message)
 
+    # Shows the old SQL injection idea without keeping an exploitable endpoint.
+    # The submitted site must be safe, so this route never concatenates input
+    # into SQL and never logs the visitor in through the demo.
     @app.route("/vulnerable-login", methods=["GET", "POST"])
     def vulnerable_login():
         message = ""
-        executed_query = ""
+        demo = None
 
         if request.method == "POST":
             username = request.form["username"]
             password = request.form["password"]
 
-            user, message, executed_query = authenticate_user_vulnerable(username, password)
-
-            if user:
-                session["username"] = user["username"]
-                session["role"] = user["role"]
-                session["sql_injection_demo"] = {
-                    "attacker_input": username,
-                    "executed_query": executed_query,
-                    "became_user": user["username"],
-                    "became_role": user["role"],
-                }
-                flash("SQL Injection demo succeeded. The attacker is now logged in.", "danger")
-                return redirect(url_for("sql_injection_demo"))
+            demo = run_safe_sql_injection_demo(username, password)
+            session["sql_injection_demo"] = demo
+            if demo["blocked"]:
+                message = "Blocked suspicious SQL Injection input. The database was not queried with that payload."
+            else:
+                message = "Demo completed safely. Input was handled as data, not SQL code."
 
         return render_template(
             "vulnerable_login.html",
             message=message,
-            executed_query=executed_query,
+            demo=demo,
         )
 
+    # Displays an educational explanation only. It no longer exposes admin
+    # data or credit cards, because the attack is not actually executed.
     @app.route("/sql-injection-demo")
     def sql_injection_demo():
-        if "username" not in session or "sql_injection_demo" not in session:
-            return redirect(url_for("vulnerable_login"))
-
-        dashboard_data = get_all_admin_dashboard_data()
         return render_template(
             "sql_injection_demo.html",
-            demo=session["sql_injection_demo"],
-            users=dashboard_data["users"],
-            credit_cards=dashboard_data["credit_cards"],
+            demo=session.get("sql_injection_demo"),
         )
 
+    # Logs out the current user by updating the database status and
+    # clearing all session values.
     @app.route("/logout", methods=["GET", "POST"])
     def logout():
         logout_user(session.get("username"))

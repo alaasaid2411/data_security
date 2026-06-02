@@ -4,18 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vulnerable Login Demo</title>
+    <title>Safe SQL Injection Demo</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style1.css') }}">
 </head>
 
 <body>
     <div class="page-wrapper">
         <div class="card">
-            <h1>Vulnerable Login</h1>
-            <p class="subtitle">Educational SQL Injection demo route. The regular login page remains safe.</p>
+            <h1>Safe SQL Injection Demo</h1>
+            <p class="subtitle">Educational SQL Injection route. It explains the old attack, but no vulnerable SQL is executed.</p>
 
             <div class="info-box warning">
-                Try this as the username: <code>' OR 1=1 --</code>
+                Example malicious username: <code>' OR 1=1 --</code>. The system now blocks this input and still uses parameterized queries.
             </div>
 
             <form method="POST" action="/vulnerable-login">
@@ -29,22 +29,33 @@
                     <input type="password" id="password" name="password" placeholder="Any password">
                 </div>
 
-                <button type="submit">Run Vulnerable Login</button>
+                <button type="submit">Run Safe Demo</button>
             </form>
 
             {% if message %}
             <div class="message error">{{ message }}</div>
             {% endif %}
 
-            {% if executed_query %}
+            {% if demo %}
             <div class="query-box">
-                <strong>Executed SQL:</strong>
-                <code>{{ executed_query }}</code>
+                <strong>Old vulnerable SQL example:</strong>
+                <code>{{ demo.old_vulnerable_query }}</code>
+            </div>
+
+            <div class="query-box">
+                <strong>Safe SQL used now:</strong>
+                <code>{{ demo.safe_query }}</code>
+            </div>
+
+            <div class="info-box compact">
+                User input is passed separately as parameters. It cannot become part of the SQL command.
+                {% if demo.blocked %}This payload was also rejected by input validation.{% endif %}
             </div>
             {% endif %}
 
             <div class="link-area">
                 <a href="/login">Back to Safe Login</a>
+                <a href="/sql-injection-demo">Read Protection Explanation</a>
             </div>
         </div>
     </div>

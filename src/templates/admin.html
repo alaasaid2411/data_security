@@ -22,14 +22,13 @@
             {% endif %}
             {% endwith %}
 
-            {% if sql_injection_demo %}
-            <div class="message danger">
-                SQL Injection demo session is active. Attacker input "{{ sql_injection_demo.attacker_input }}" logged in as {{ sql_injection_demo.became_user }}.
+            <div class="info-box compact">
+                <strong>SQL Injection Protection</strong><br>
+                All database actions use parameterized queries. Suspicious SQL payloads are blocked before lookup, and the demo no longer exposes private data.
             </div>
-            {% endif %}
 
             <div class="link-area">
-                <a href="/sql-injection-demo">View SQL Injection Demo</a>
+                <a href="/sql-injection-demo">View SQL Injection Protection</a>
                 <form method="POST" action="/logout" style="display: inline;">
                     <button type="submit" class="logout-btn">Log out</button>
                 </form>
